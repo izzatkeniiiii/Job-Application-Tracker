@@ -1,0 +1,46 @@
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A dot per event, joined by a line that stops at the last one. */
+.timeline li {
+  position: relative;
+  padding: 0 0 1.25rem 1.5rem;
+}
+
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  top: 0.45rem;
+  left: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+
+.timeline li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.35rem;
+  bottom: 0.1rem;
+  left: calc(0.3rem - 1px);
+  width: 2px;
+  background: var(--color-border);
+}
+
+.timeline p {
+  margin: 0;
+}
+
+.timeline time {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}

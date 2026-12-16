@@ -19,6 +19,10 @@
   border-bottom: 0;
 }
 
+.application-table tbody tr {
+  cursor: pointer;
+}
+
 .application-table tbody tr:hover {
   background: var(--color-hover);
 }
@@ -50,16 +54,13 @@
   color: var(--color-text);
 }
 
-.company-button {
-  padding: 0;
-  border: 0;
+.company-link {
   color: var(--color-accent);
-  background: none;
   font-weight: 600;
-  text-align: left;
+  text-decoration: none;
 }
 
-.company-button:hover {
+.company-link:hover {
   text-decoration: underline;
 }
 

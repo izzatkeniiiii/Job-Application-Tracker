@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import { ApplicationForm } from '../components/ApplicationForm'
 import { ApplicationTable } from '../components/ApplicationTable'
 import { DeleteDialog } from '../components/DeleteDialog'
+import { Loading, LoadError } from '../components/LoadState'
 import { SummaryBar } from '../components/SummaryBar'
 import { parseFilters, toSearchParams } from '../filters'
 import { STATUS_INFO, STATUSES, type Application, type Filters, type Status } from '../types'
@@ -11,7 +12,6 @@ import './ListPage.css'
 
 type OpenDialog =
   | { kind: 'add' }
-  | { kind: 'edit'; application: Application }
   | { kind: 'delete'; application: Application }
   | null
 
@@ -65,24 +65,9 @@ export function ListPage() {
   }
 
   function content() {
-    if (state.kind === 'loading') {
-      return (
-        <p className="placeholder" role="status">
-          Loading applications…
-        </p>
-      )
-    }
-    if (state.kind === 'error') {
-      return (
-        <div className="error" role="alert">
-          <p>{state.message}</p>
-          <button type="button" className="button" onClick={retry}>
-            Retry
-          </button>
-        </div>
-      )
-    }
-    const { applications, stats, filtered } = state
+    if (state.kind === 'loading') return <Loading>Loading applications…</Loading>
+    if (state.kind === 'error') return <LoadError message={state.message} onRetry={retry} />
+    const { applications, stats, filtered } = state.data
     if (stats.total === 0) {
       return (
         <div className="placeholder">
@@ -128,7 +113,6 @@ export function ListPage() {
           sort={filters.sort}
           order={filters.order}
           onSort={(sort, order) => update({ sort, order })}
-          onEdit={(application) => openDialog({ kind: 'edit', application })}
           onDelete={(application) => openDialog({ kind: 'delete', application })}
         />
       </>
@@ -154,7 +138,7 @@ export function ListPage() {
 
       {state.kind === 'ready' && (
         <SummaryBar
-          stats={state.stats}
+          stats={state.data.stats}
           selected={filters.status}
           // Search is cleared too, so the table shows as many rows as the count that was clicked.
           onSelect={(status) => update({ status, q: '' })}
@@ -196,13 +180,6 @@ export function ListPage() {
         <ApplicationForm
           onCancel={closeDialog}
           onSaved={(saved) => finishChange(`Added ${saved.company}.`)}
-        />
-      )}
-      {dialog?.kind === 'edit' && (
-        <ApplicationForm
-          application={dialog.application}
-          onCancel={closeDialog}
-          onSaved={(saved) => finishChange(`Saved ${saved.company}.`)}
         />
       )}
       {dialog?.kind === 'delete' && (

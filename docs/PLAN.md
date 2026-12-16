@@ -264,13 +264,13 @@ Done when:
 Depends on Phase 2. Covers R12.
 
 Builds:
-- [ ] Add `DetailPage` at `/applications/:id`, opened by clicking a row.
-- [ ] Show all fields, an edit button using the same form, and a `Timeline` of status events.
-- [ ] Show a not-found state for an unknown id.
+- [x] Add `DetailPage` at `/applications/:id`, opened by clicking a row.
+- [x] Show all fields, an edit button using the same form, and a `Timeline` of status events.
+- [x] Show a not-found state for an unknown id.
 
 Done when:
-- [ ] Changing an application's status twice shows three timeline entries, oldest first, with dates.
-- [ ] `/applications/9999` shows the not-found state.
+- [x] Changing an application's status twice shows three timeline entries, oldest first, with dates.
+- [x] `/applications/9999` shows the not-found state.
 
 ### Phase 4. Interviews
 

@@ -1,4 +1,7 @@
+import type { MouseEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { formatDay, formatInstant } from '../dates'
+import { detailLink } from '../navigation'
 import type { Application, Filters, SortKey, SortOrder } from '../types'
 import { StatusBadge } from './StatusBadge'
 import './ApplicationTable.css'
@@ -17,11 +20,24 @@ interface Props {
   sort: Filters['sort']
   order: Filters['order']
   onSort: (sort: SortKey, order: SortOrder) => void
-  onEdit: (application: Application) => void
   onDelete: (application: Application) => void
 }
 
-export function ApplicationTable({ applications, sort, order, onSort, onEdit, onDelete }: Props) {
+export function ApplicationTable({ applications, sort, order, onSort, onDelete }: Props) {
+  const navigate = useNavigate()
+  const { search } = useLocation()
+
+  /** A click anywhere else in a row opens it. The company link covers keyboard and new tab. */
+  function openRow(event: MouseEvent, id: number) {
+    // Links and buttons in the row do their own thing.
+    if ((event.target as Element).closest('a, button')) return
+    // A drag that selected text ends in a click.
+    if (window.getSelection()?.toString()) return
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    const { to, state } = detailLink(id, search)
+    navigate(to, { state })
+  }
+
   return (
     <table className="application-table">
       <thead>
@@ -63,11 +79,11 @@ export function ApplicationTable({ applications, sort, order, onSort, onEdit, on
       </thead>
       <tbody>
         {applications.map((application) => (
-          <tr key={application.id}>
+          <tr key={application.id} onClick={(event) => openRow(event, application.id)}>
             <td>
-              <button type="button" className="company-button" onClick={() => onEdit(application)}>
-                <span className="visually-hidden">Edit</span> {application.company}
-              </button>
+              <Link className="company-link" {...detailLink(application.id, search)}>
+                {application.company}
+              </Link>
             </td>
             <td>
               {application.role}

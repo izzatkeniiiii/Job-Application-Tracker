@@ -1,6 +1,6 @@
 /** The only caller of fetch. Every failure comes out as an ApiError with a readable message. */
 
-import type { Application, ApplicationInput, Stats } from './types'
+import type { Application, ApplicationDetail, ApplicationInput, Stats } from './types'
 
 export type FieldErrors = Partial<Record<keyof ApplicationInput, string>>
 
@@ -99,8 +99,7 @@ async function errorFrom(response: Response): Promise<ApiError> {
   return new ApiError(`The API failed (HTTP ${response.status}). Try again.`)
 }
 
-async function getJson<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const response = await send(path, options)
+async function readJson<T>(response: Response): Promise<T> {
   if (!response.ok) throw await errorFrom(response)
   try {
     return (await response.json()) as T
@@ -109,11 +108,24 @@ async function getJson<T>(path: string, options: RequestOptions = {}): Promise<T
   }
 }
 
+async function getJson<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  return readJson(await send(path, options))
+}
+
 export function listApplications(
   query: URLSearchParams,
   signal?: AbortSignal,
 ): Promise<Application[]> {
   return getJson(`/api/applications?${query}`, { signal })
+}
+
+/** Null when there is no such application. */
+export async function getApplication(
+  id: number,
+  signal?: AbortSignal,
+): Promise<ApplicationDetail | null> {
+  const response = await send(`/api/applications/${id}`, { signal })
+  return response.status === 404 ? null : readJson(response)
 }
 
 export function getStats(signal?: AbortSignal): Promise<Stats> {

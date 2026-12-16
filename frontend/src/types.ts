@@ -36,6 +36,19 @@ export interface Application extends ApplicationInput {
   updated_at: string
 }
 
+export interface StatusEvent {
+  id: number
+  /** Null for the event written when the application was created. */
+  from_status: Status | null
+  to_status: Status
+  changed_at: string
+}
+
+export interface ApplicationDetail extends Application {
+  /** Oldest first. */
+  status_events: StatusEvent[]
+}
+
 export interface Stats {
   total: number
   by_status: Record<Status, number>

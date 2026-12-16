@@ -10,13 +10,8 @@
   font-size: 1.5rem;
 }
 
-.notice {
+.page-heading .notice {
   flex: 1;
-  margin: 0;
-  color: var(--status-offer);
-  font-weight: 600;
-  text-align: right;
-  overflow-wrap: anywhere;
 }
 
 .toolbar {
@@ -90,17 +85,4 @@
   margin: 0;
   color: var(--color-muted);
   font-size: 0.875rem;
-}
-
-.placeholder {
-  margin-top: 1rem;
-  padding: 2.5rem 1rem;
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  text-align: center;
-}
-
-.placeholder h3 {
-  margin: 0;
 }

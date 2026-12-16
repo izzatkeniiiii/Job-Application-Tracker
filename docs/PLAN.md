@@ -221,10 +221,10 @@ Done when:
 Depends on Phase 0. Covers R1-R11 and R16 on the backend.
 
 Builds:
-- [ ] Add `models.py` with all three tables and their schemas, plus `db.py` with the foreign-keys pragma.
-- [ ] Add `services.set_status`.
-- [ ] Add the application routes and `/api/stats`.
-- [ ] Add tests using a temporary database per test:
+- [x] Add `models.py` with all three tables and their schemas, plus `db.py` with the foreign-keys pragma.
+- [x] Add `services.set_status`.
+- [x] Add the application routes and `/api/stats`.
+- [x] Add tests using a temporary database per test:
   - create, read, update and delete
   - 422 on a missing company or a bad URL, and 404 on an unknown id
   - status, search and sort filters
@@ -234,9 +234,9 @@ Builds:
   - cascade delete
 
 Done when:
-- [ ] `uv run pytest` passes.
-- [ ] In Swagger at `http://127.0.0.1:8000/docs`, an application created, moved to `applied`, then fetched shows two status events and today's applied date.
-- [ ] After restarting the backend, the application is still there.
+- [x] `uv run pytest` passes.
+- [x] In Swagger at `http://127.0.0.1:8000/docs`, an application created, moved to `applied`, then fetched shows two status events and today's applied date. Checked with the same requests over HTTP, not by clicking in Swagger.
+- [x] After restarting the backend, the application is still there.
 
 ### Phase 2. List view
 

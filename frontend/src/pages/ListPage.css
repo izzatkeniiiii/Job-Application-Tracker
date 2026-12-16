@@ -22,19 +22,6 @@
   margin-bottom: 0.75rem;
 }
 
-.search {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.search input {
-  width: 18rem;
-  font-weight: 400;
-}
-
 .status-filter {
   display: flex;
   flex-wrap: wrap;

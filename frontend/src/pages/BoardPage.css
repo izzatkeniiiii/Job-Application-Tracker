@@ -1,0 +1,20 @@
+.board-toolbar {
+  margin-bottom: 0.5rem;
+}
+
+.move-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.move-error p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.move-error button {
+  flex: none;
+}

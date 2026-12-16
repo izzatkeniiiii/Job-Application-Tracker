@@ -1,0 +1,147 @@
+/* The columns scroll inside themselves, so their headings and every drop target stay on screen. */
+.board {
+  display: grid;
+  grid-auto-columns: minmax(9rem, 1fr);
+  grid-auto-flow: column;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0.5rem;
+  /* The rest of the window, under the header, heading, search and count. */
+  height: max(22rem, calc(100vh - 17rem));
+  overflow-x: auto;
+}
+
+.board-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: #eaedf1;
+  box-shadow: inset 0 3px var(--status-color);
+}
+
+/* Where the dragged card will land. */
+.board-column[data-over] {
+  border: 2px dashed var(--status-color);
+  background: color-mix(in srgb, var(--status-color) 16%, white);
+}
+
+.board-column h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.55rem 0.55rem 0.3rem;
+  color: var(--status-color);
+  font-size: 0.875rem;
+}
+
+.board-count {
+  min-width: 1.5rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.board-empty {
+  margin: 0;
+  padding: 0.5rem 0.55rem;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.board-cards {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 0;
+  margin: 0;
+  /* Room for a focus ring, which the scroll box would otherwise clip. */
+  padding: 0.35rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.board-card {
+  /* Holds the screen-reader text, which would otherwise escape the column and scroll the page. */
+  position: relative;
+  flex: none;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgb(31 35 40 / 0.08);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  cursor: grab;
+}
+
+.board-card:hover {
+  border-color: var(--color-border-strong);
+}
+
+.board-card[draggable='false'] {
+  cursor: progress;
+}
+
+.board-card[data-dragged] {
+  opacity: 0.45;
+}
+
+.board-card p {
+  margin: 0.2rem 0 0;
+}
+
+/* A very long name is cut after three lines. The card's page has all of it. */
+.board-company,
+.board-card .board-role {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.board-company {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.board-company:hover {
+  text-decoration: underline;
+}
+
+.board-card .board-date {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+/* The open menu takes the card's full width. */
+.board-card-actions .status-menu:has(.status-options) {
+  width: 100%;
+}
+
+.board-card .board-saving {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}

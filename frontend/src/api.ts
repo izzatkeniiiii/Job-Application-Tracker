@@ -7,6 +7,7 @@ import type {
   Interview,
   InterviewInput,
   Stats,
+  Status,
   UpcomingInterview,
 } from './types'
 
@@ -32,7 +33,7 @@ const TIMEOUT_MS = 10_000
 
 interface RequestOptions {
   method?: 'POST' | 'PATCH' | 'DELETE'
-  body?: ApplicationInput | InterviewInput
+  body?: ApplicationInput | InterviewInput | Pick<ApplicationInput, 'status'>
   signal?: AbortSignal
 }
 
@@ -154,6 +155,11 @@ export function createApplication(input: ApplicationInput): Promise<Application>
 
 export function updateApplication(id: number, input: ApplicationInput): Promise<Application> {
   return getJson(`/api/applications/${id}`, { method: 'PATCH', body: input })
+}
+
+/** Sends the status alone, so a move never overwrites fields edited since the card was loaded. */
+export function setApplicationStatus(id: number, status: Status): Promise<Application> {
+  return getJson(`/api/applications/${id}`, { method: 'PATCH', body: { status } })
 }
 
 export function listUpcomingInterviews(signal?: AbortSignal): Promise<UpcomingInterview[]> {

@@ -145,7 +145,12 @@ export function stubApi(
           interviews: interviews.filter((each) => each.application_id === row.id).sort(soonestFirst),
         })
       }
-      const saved: Application = { ...row, ...JSON.parse(init.body as string) }
+      const saved: Application = {
+        ...row,
+        ...JSON.parse(init.body as string),
+        updated_at: '2026-12-05T10:00:00Z',
+      }
+      if (saved.status === 'applied') saved.applied_date ??= '2026-12-05'
       rows = rows.map((each) => (each === row ? saved : each))
       if (saved.status !== row.status) record(saved, row.status, '2026-12-05T10:00:00Z')
       return Response.json(saved)

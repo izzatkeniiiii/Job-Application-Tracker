@@ -10,7 +10,7 @@ import { NotFound } from '../components/NotFound'
 import { StatusBadge } from '../components/StatusBadge'
 import { Timeline } from '../components/Timeline'
 import { formatDay, formatInstant, formatWallClock } from '../dates'
-import { listLink } from '../navigation'
+import { backLink, type View } from '../navigation'
 import { KIND_LABELS, type ApplicationDetail, type Interview } from '../types'
 import { useLoad } from './useLoad'
 import './DetailPage.css'
@@ -31,7 +31,7 @@ function ApplicationNotFound({ backTo }: { backTo: To }) {
 
 export function DetailPage() {
   const id = parseId(useParams().id)
-  const backTo = listLink(useLocation().state)
+  const backTo = backLink(useLocation().state)
 
   if (id === null) return <ApplicationNotFound backTo={backTo} />
   // Keyed, so nothing loaded or typed for one application carries over to another.
@@ -45,7 +45,7 @@ type OpenDialog =
   | { kind: 'delete-interview'; interview: Interview }
   | null
 
-function Detail({ id, backTo }: { id: number; backTo: To }) {
+function Detail({ id, backTo }: { id: number; backTo: { pathname: View; search: string } }) {
   const load = useCallback((signal: AbortSignal) => getApplication(id, signal), [id])
   const { state, reload, retry } = useLoad(load)
   const [dialog, setDialog] = useState<OpenDialog>(null)
@@ -82,7 +82,8 @@ function Detail({ id, backTo }: { id: number; backTo: To }) {
     <div className="detail-page">
       <div className="detail-top">
         <Link className="back-link" to={backTo}>
-          <span aria-hidden="true">← </span>Back to applications
+          <span aria-hidden="true">← </span>
+          {backTo.pathname === '/board' ? 'Back to board' : 'Back to applications'}
         </Link>
         <p className="notice" role="status">
           {notice}

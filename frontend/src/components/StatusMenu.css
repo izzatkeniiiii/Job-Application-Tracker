@@ -1,0 +1,49 @@
+.status-options {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.35rem;
+  padding: 0.2rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-surface);
+  cursor: default;
+}
+
+.status-options button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.35rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-size: 0.8125rem;
+  text-align: left;
+}
+
+/* The tick marks the current status, so it does not rest on color. */
+.status-options button::before {
+  content: '';
+  flex: none;
+  width: 0.9rem;
+  color: var(--status-color);
+  font-weight: 700;
+}
+
+.status-options button[aria-checked='true'] {
+  color: var(--status-color);
+  font-weight: 700;
+}
+
+.status-options button[aria-checked='true']::before {
+  content: '✓';
+}
+
+.status-options button:hover,
+.status-options button:focus-visible {
+  background: color-mix(in srgb, var(--status-color) 12%, white);
+}
+
+.status-options button:focus-visible {
+  outline-offset: -2px;
+}

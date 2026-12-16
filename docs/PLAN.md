@@ -295,16 +295,16 @@ Done when:
 Depends on Phase 3, because its checks use the status timeline. It can run in parallel with Phase 4. Covers R17-R20.
 
 Builds:
-- [ ] Add `BoardPage` at `/board`, with a nav link from the header.
-- [ ] Use native drag and drop. The card moves at once, and if the save fails it moves back with an error message.
-- [ ] Add a status menu on each card for keyboard users.
-- [ ] Share the search box with the list.
+- [x] Add `BoardPage` at `/board`, with a nav link from the header.
+- [x] Use native drag and drop. The card moves at once, and if the save fails it moves back with an error message.
+- [x] Add a status menu on each card for keyboard users.
+- [x] Share the search box with the list.
 
 Done when:
-- [ ] Dragging a card from Applied to Interviewing persists after a reload.
-- [ ] The application's timeline shows the change.
-- [ ] Changing status from the card menu works with the keyboard alone.
-- [ ] With the backend stopped, a drag moves back and shows an error.
+- [x] Dragging a card from Applied to Interviewing persists after a reload.
+- [x] The application's timeline shows the change.
+- [x] Changing status from the card menu works with the keyboard alone.
+- [x] With the backend stopped, a drag moves back and shows an error.
 
 ### Phase 6. CSV import and export
 

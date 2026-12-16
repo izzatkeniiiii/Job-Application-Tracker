@@ -5,6 +5,7 @@ import { ApplicationForm } from '../components/ApplicationForm'
 import { ApplicationTable } from '../components/ApplicationTable'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { Loading, LoadError } from '../components/LoadState'
+import { SearchBox } from '../components/SearchBox'
 import { SummaryBar } from '../components/SummaryBar'
 import { UpcomingInterviews } from '../components/UpcomingInterviews'
 import { parseFilters, toSearchParams } from '../filters'
@@ -165,15 +166,11 @@ export function ListPage() {
       )}
 
       <div className="toolbar">
-        <label className="search">
-          <span>Search company or role</span>
-          <input
-            ref={searchInput}
-            type="search"
-            value={filters.q}
-            onChange={(event) => update({ q: event.target.value }, { replace: true })}
-          />
-        </label>
+        <SearchBox
+          value={filters.q}
+          onChange={(q) => update({ q }, { replace: true })}
+          inputRef={searchInput}
+        />
         <fieldset className="status-filter">
           <legend>Filter by status</legend>
           {STATUSES.map((status) => (

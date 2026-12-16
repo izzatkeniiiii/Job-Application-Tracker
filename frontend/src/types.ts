@@ -47,6 +47,63 @@ export interface StatusEvent {
 export interface ApplicationDetail extends Application {
   /** Oldest first. */
   status_events: StatusEvent[]
+  /** Soonest first. */
+  interviews: Interview[]
+}
+
+export type InterviewKind =
+  | 'phone_screen'
+  | 'technical'
+  | 'behavioral'
+  | 'onsite'
+  | 'final'
+  | 'other'
+
+export const KIND_LABELS: Record<InterviewKind, string> = {
+  phone_screen: 'Phone screen',
+  technical: 'Technical',
+  behavioral: 'Behavioral',
+  onsite: 'Onsite',
+  final: 'Final',
+  other: 'Other',
+}
+
+export const KINDS = Object.keys(KIND_LABELS) as InterviewKind[]
+
+export type InterviewOutcome = 'pending' | 'passed' | 'failed'
+
+export const OUTCOME_INFO: Record<InterviewOutcome, { label: string; color: string }> = {
+  pending: { label: 'Pending', color: 'var(--outcome-pending)' },
+  passed: { label: 'Passed', color: 'var(--outcome-passed)' },
+  failed: { label: 'Failed', color: 'var(--outcome-failed)' },
+}
+
+export const OUTCOMES = Object.keys(OUTCOME_INFO) as InterviewOutcome[]
+
+/** Body of a create or update request. */
+export interface InterviewInput {
+  /**
+   * Wall-clock time as typed, YYYY-MM-DDTHH:MM, with no time zone. The API adds :00 seconds.
+   * Read its digits (see dates.ts). `new Date()` would shift a time that the zone skips.
+   */
+  scheduled_at: string
+  kind: InterviewKind
+  interviewer: string | null
+  notes: string | null
+  outcome: InterviewOutcome
+}
+
+export interface Interview extends InterviewInput {
+  id: number
+  application_id: number
+  /** UTC instants, ISO 8601 with an offset. */
+  created_at: string
+  updated_at: string
+}
+
+export interface UpcomingInterview extends Interview {
+  company: string
+  role: string
 }
 
 export interface Stats {

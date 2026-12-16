@@ -1,0 +1,116 @@
+.upcoming {
+  margin-bottom: 1.25rem;
+}
+
+.upcoming h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.upcoming-range {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.upcoming > p {
+  margin: 0;
+}
+
+.upcoming-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.upcoming-error p {
+  margin: 0;
+}
+
+.upcoming-error .button {
+  flex-shrink: 0;
+  color: var(--color-text);
+}
+
+/* Five and a half rows, the half showing that there is more, then it scrolls. So many interviews never push the table far down. */
+.upcoming ul {
+  max-height: 13.25rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+/* One line each, in columns, so dates, times and types line up down the list. */
+.upcoming li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 7.5rem minmax(0, 1fr) 5rem;
+  align-items: center;
+  gap: 0 0.75rem;
+  padding: 0.4rem 0.75rem;
+}
+
+.upcoming li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.upcoming li:hover {
+  background: var(--color-hover);
+}
+
+.upcoming .interview-when {
+  display: grid;
+  grid-template-columns: 7.5rem 3.25rem 5rem;
+  align-items: baseline;
+  justify-items: start;
+  column-gap: 0.5rem;
+}
+
+.upcoming .interview-time {
+  font-size: 1.0625rem;
+}
+
+.upcoming li p {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.upcoming-company,
+.upcoming-role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.upcoming-company {
+  flex: 0 1 auto;
+  color: var(--color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The whole row opens the application. */
+.upcoming-company::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Gives way before the company name does. */
+.upcoming-role {
+  flex: 0 3 auto;
+  min-width: 8rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.upcoming li .status-badge {
+  justify-self: end;
+}

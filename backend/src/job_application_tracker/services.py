@@ -1,6 +1,6 @@
 """Application logic. No HTTP code."""
 
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from sqlmodel import Session, asc, col, desc, func, select
 
@@ -9,9 +9,13 @@ from job_application_tracker.models import (
     ApplicationCreate,
     ApplicationQuery,
     ApplicationUpdate,
+    Interview,
+    InterviewCreate,
+    InterviewUpdate,
     Stats,
     Status,
     StatusEvent,
+    UpcomingInterviewRead,
 )
 
 
@@ -84,3 +88,36 @@ def get_stats(session: Session) -> Stats:
     counts = dict(rows.all())
     by_status = {status: counts.get(status, 0) for status in Status}
     return Stats(total=sum(by_status.values()), by_status=by_status)
+
+
+def add_interview(session: Session, app: Application, data: InterviewCreate) -> Interview:
+    """Leaves the application's status alone. Only the user moves it."""
+    interview = Interview(**data.model_dump(), application_id=app.id)
+    session.add(interview)
+    session.commit()
+    session.refresh(interview)
+    return interview
+
+
+def update_interview(session: Session, interview: Interview, changes: InterviewUpdate) -> Interview:
+    interview.sqlmodel_update(changes.model_dump(exclude_unset=True))
+    session.commit()
+    session.refresh(interview)
+    return interview
+
+
+def upcoming_interviews(session: Session, now: datetime, days: int) -> list[UpcomingInterviewRead]:
+    """Interviews from now through now + days, soonest first, whatever their outcome.
+
+    now is wall-clock time without a zone, like Interview.scheduled_at.
+    """
+    statement = (
+        select(Interview, Application.company, Application.role)
+        .join(Application)
+        .where(col(Interview.scheduled_at).between(now, now + timedelta(days=days)))
+        .order_by(col(Interview.scheduled_at), col(Interview.id))
+    )
+    return [
+        UpcomingInterviewRead(**interview.model_dump(), company=company, role=role)
+        for interview, company, role in session.exec(statement)
+    ]

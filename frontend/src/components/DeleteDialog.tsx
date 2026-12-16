@@ -1,15 +1,17 @@
-import { useRef, useState } from 'react'
-import { ApiError, deleteApplication } from '../api'
-import type { Application } from '../types'
+import { useRef, useState, type ReactNode } from 'react'
+import { ApiError } from '../api'
 import { Modal } from './Modal'
 
 interface Props {
-  application: Application
+  title: string
+  /** A sentence or two naming what will be removed. */
+  children: ReactNode
+  remove: () => Promise<void>
   onCancel: () => void
   onDeleted: () => void
 }
 
-export function DeleteDialog({ application, onCancel, onDeleted }: Props) {
+export function DeleteDialog({ title, children, remove, onCancel, onDeleted }: Props) {
   const [error, setError] = useState<string>()
   const [deleting, setDeleting] = useState(false)
   const inFlight = useRef(false)
@@ -20,7 +22,7 @@ export function DeleteDialog({ application, onCancel, onDeleted }: Props) {
     setDeleting(true)
     setError(undefined)
     try {
-      await deleteApplication(application.id)
+      await remove()
       onDeleted()
     } catch (caught) {
       if (!(caught instanceof ApiError)) throw caught
@@ -32,11 +34,8 @@ export function DeleteDialog({ application, onCancel, onDeleted }: Props) {
   }
 
   return (
-    <Modal title="Delete application?" busy={deleting} onClose={onCancel}>
-      <p>
-        <strong>{application.role}</strong> at <strong>{application.company}</strong> will be removed
-        along with its status history and interviews. This cannot be undone.
-      </p>
+    <Modal title={title} busy={deleting} onClose={onCancel}>
+      <p>{children} This cannot be undone.</p>
       {error && (
         <p className="error" role="alert">
           {error}

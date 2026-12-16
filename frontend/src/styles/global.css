@@ -19,6 +19,11 @@
   --status-rejected: #b91c1c;
   --status-ghosted: #92400e;
 
+  /* One color per interview outcome. */
+  --outcome-pending: #4b5563;
+  --outcome-passed: #166534;
+  --outcome-failed: #b91c1c;
+
   --space: 1rem;
   --radius: 8px;
 

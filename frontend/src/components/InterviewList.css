@@ -1,0 +1,73 @@
+.interviews-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.card .interviews-heading h3 {
+  margin: 0;
+}
+
+.interviews-empty {
+  margin: 0;
+}
+
+.interview-group + .interview-group {
+  margin-top: 1.25rem;
+}
+
+.interview-group h4 {
+  margin: 0;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--color-border);
+  font-size: 0.875rem;
+}
+
+.interview-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.interview {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.75rem 0;
+}
+
+.interview + .interview {
+  border-top: 1px solid var(--color-border);
+}
+
+.interview:last-child {
+  padding-bottom: 0;
+}
+
+.interview-group-past .interview-time {
+  color: var(--color-muted);
+}
+
+.interview-body p {
+  margin: 0;
+}
+
+.interview-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.interview-body .interview-notes {
+  margin-top: 0.35rem;
+  white-space: pre-wrap;
+}
+
+.interview-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}

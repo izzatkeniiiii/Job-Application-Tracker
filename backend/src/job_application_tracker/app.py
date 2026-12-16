@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from job_application_tracker.db import DB_PATH, create_db_engine
-from job_application_tracker.routes import applications
+from job_application_tracker.routes import applications, interviews
 
 
 def create_app(db_path: Path) -> FastAPI:
@@ -19,6 +19,7 @@ def create_app(db_path: Path) -> FastAPI:
 
     app = FastAPI(title="Job Application Tracker", lifespan=lifespan)
     app.include_router(applications.router)
+    app.include_router(interviews.router)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:

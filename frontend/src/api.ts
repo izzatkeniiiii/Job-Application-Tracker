@@ -1,8 +1,17 @@
 /** The only caller of fetch. Every failure comes out as an ApiError with a readable message. */
 
-import type { Application, ApplicationDetail, ApplicationInput, Stats } from './types'
+import type {
+  Application,
+  ApplicationDetail,
+  ApplicationInput,
+  Interview,
+  InterviewInput,
+  Stats,
+  UpcomingInterview,
+} from './types'
 
-export type FieldErrors = Partial<Record<keyof ApplicationInput, string>>
+export type FieldName = keyof ApplicationInput | keyof InterviewInput
+export type FieldErrors = Partial<Record<FieldName, string>>
 
 export class ApiError extends Error {
   readonly fieldErrors: FieldErrors
@@ -23,7 +32,7 @@ const TIMEOUT_MS = 10_000
 
 interface RequestOptions {
   method?: 'POST' | 'PATCH' | 'DELETE'
-  body?: ApplicationInput
+  body?: ApplicationInput | InterviewInput
   signal?: AbortSignal
 }
 
@@ -49,7 +58,7 @@ interface ValidationItem {
   msg: string
 }
 
-const INPUT_FIELDS: Record<keyof ApplicationInput, true> = {
+const INPUT_FIELDS: Record<FieldName, true> = {
   company: true,
   role: true,
   location: true,
@@ -59,15 +68,22 @@ const INPUT_FIELDS: Record<keyof ApplicationInput, true> = {
   salary_range: true,
   contact: true,
   notes: true,
+  scheduled_at: true,
+  kind: true,
+  interviewer: true,
+  outcome: true,
 }
 
-function isInputField(name: unknown): name is keyof ApplicationInput {
+function isInputField(name: unknown): name is FieldName {
   return typeof name === 'string' && Object.hasOwn(INPUT_FIELDS, name)
 }
 
 function fieldMessage({ type, msg }: ValidationItem): string {
   if (type === 'missing' || type === 'string_too_short') return 'This field is required.'
   if (type === 'string_too_long') return 'Use 200 characters or fewer.'
+  if (type.startsWith('datetime') || type === 'timezone_naive') {
+    return 'Enter a valid date and time.'
+  }
   if (type.startsWith('date')) return 'Enter a valid date.'
   const text = msg.replace(/^Value error, /, '')
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`
@@ -140,8 +156,29 @@ export function updateApplication(id: number, input: ApplicationInput): Promise<
   return getJson(`/api/applications/${id}`, { method: 'PATCH', body: input })
 }
 
+export function listUpcomingInterviews(signal?: AbortSignal): Promise<UpcomingInterview[]> {
+  return getJson('/api/interviews/upcoming', { signal })
+}
+
+export function createInterview(applicationId: number, input: InterviewInput): Promise<Interview> {
+  const path = `/api/applications/${applicationId}/interviews`
+  return getJson(path, { method: 'POST', body: input })
+}
+
+export function updateInterview(id: number, input: InterviewInput): Promise<Interview> {
+  return getJson(`/api/interviews/${id}`, { method: 'PATCH', body: input })
+}
+
 /** A record that is already gone counts as deleted. */
-export async function deleteApplication(id: number): Promise<void> {
-  const response = await send(`/api/applications/${id}`, { method: 'DELETE' })
+async function remove(path: string): Promise<void> {
+  const response = await send(path, { method: 'DELETE' })
   if (!response.ok && response.status !== 404) throw await errorFrom(response)
+}
+
+export function deleteApplication(id: number): Promise<void> {
+  return remove(`/api/applications/${id}`)
+}
+
+export function deleteInterview(id: number): Promise<void> {
+  return remove(`/api/interviews/${id}`)
 }

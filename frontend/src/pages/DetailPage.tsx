@@ -1,14 +1,17 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams, type To } from 'react-router'
-import { getApplication } from '../api'
+import { deleteInterview, getApplication } from '../api'
 import { ApplicationForm } from '../components/ApplicationForm'
+import { DeleteDialog } from '../components/DeleteDialog'
+import { InterviewForm } from '../components/InterviewForm'
+import { InterviewList } from '../components/InterviewList'
 import { Loading, LoadError } from '../components/LoadState'
 import { NotFound } from '../components/NotFound'
 import { StatusBadge } from '../components/StatusBadge'
 import { Timeline } from '../components/Timeline'
-import { formatDay, formatInstant } from '../dates'
+import { formatDay, formatInstant, formatWallClock } from '../dates'
 import { listLink } from '../navigation'
-import type { ApplicationDetail } from '../types'
+import { KIND_LABELS, type ApplicationDetail, type Interview } from '../types'
 import { useLoad } from './useLoad'
 import './DetailPage.css'
 
@@ -35,15 +38,45 @@ export function DetailPage() {
   return <Detail key={id} id={id} backTo={backTo} />
 }
 
+type OpenDialog =
+  | { kind: 'edit' }
+  | { kind: 'add-interview' }
+  | { kind: 'edit-interview'; interview: Interview }
+  | { kind: 'delete-interview'; interview: Interview }
+  | null
+
 function Detail({ id, backTo }: { id: number; backTo: To }) {
   const load = useCallback((signal: AbortSignal) => getApplication(id, signal), [id])
   const { state, reload, retry } = useLoad(load)
-  const [editing, setEditing] = useState(false)
+  const [dialog, setDialog] = useState<OpenDialog>(null)
   const [notice, setNotice] = useState('')
+  const addInterviewButton = useRef<HTMLButtonElement>(null)
+  const justChanged = useRef(false)
+
+  // A change can remove the button that opened the dialog, such as a deleted interview's.
+  useEffect(() => {
+    if (!justChanged.current) return
+    justChanged.current = false
+    if (document.activeElement === document.body) addInterviewButton.current?.focus()
+  }, [state])
 
   if (state.kind === 'ready' && state.data === null) return <ApplicationNotFound backTo={backTo} />
 
   const application = state.kind === 'ready' ? state.data : null
+
+  function openDialog(next: OpenDialog) {
+    setNotice('')
+    setDialog(next)
+  }
+
+  const closeDialog = () => setDialog(null)
+
+  function finishChange(message: string) {
+    setDialog(null)
+    setNotice(message)
+    justChanged.current = true
+    reload()
+  }
 
   return (
     <div className="detail-page">
@@ -60,24 +93,74 @@ function Detail({ id, backTo }: { id: number; backTo: To }) {
       {application && (
         <Summary
           application={application}
-          onEdit={() => {
-            setNotice('')
-            setEditing(true)
-          }}
+          onEdit={() => openDialog({ kind: 'edit' })}
+          interviews={
+            <InterviewList
+              interviews={application.interviews}
+              addButtonRef={addInterviewButton}
+              onAdd={() => openDialog({ kind: 'add-interview' })}
+              onEdit={(interview) => openDialog({ kind: 'edit-interview', interview })}
+              onDelete={(interview) => openDialog({ kind: 'delete-interview', interview })}
+            />
+          }
         />
       )}
-      {application && editing && (
+      {application && dialog?.kind === 'edit' && (
         <ApplicationForm
           application={application}
-          onCancel={() => setEditing(false)}
-          onSaved={(saved) => {
-            setEditing(false)
-            setNotice(`Saved ${saved.company}.`)
-            reload()
-          }}
+          onCancel={closeDialog}
+          onSaved={(saved) => finishChange(`Saved ${saved.company}.`)}
+        />
+      )}
+      {dialog?.kind === 'add-interview' && (
+        <InterviewForm
+          applicationId={id}
+          onCancel={closeDialog}
+          onSaved={() => finishChange('Interview added.')}
+        />
+      )}
+      {dialog?.kind === 'edit-interview' && (
+        <InterviewForm
+          applicationId={id}
+          interview={dialog.interview}
+          onCancel={closeDialog}
+          onSaved={() => finishChange('Interview saved.')}
+        />
+      )}
+      {dialog?.kind === 'delete-interview' && (
+        <DeleteInterview
+          interview={dialog.interview}
+          onCancel={closeDialog}
+          onDeleted={() => finishChange('Interview deleted.')}
         />
       )}
     </div>
+  )
+}
+
+function DeleteInterview({
+  interview,
+  onCancel,
+  onDeleted,
+}: {
+  interview: Interview
+  onCancel: () => void
+  onDeleted: () => void
+}) {
+  const { day, time } = formatWallClock(interview.scheduled_at)
+  return (
+    <DeleteDialog
+      title="Delete interview?"
+      remove={() => deleteInterview(interview.id)}
+      onCancel={onCancel}
+      onDeleted={onDeleted}
+    >
+      The <strong>{KIND_LABELS[interview.kind]}</strong> interview on{' '}
+      <strong>
+        {day} at {time}
+      </strong>{' '}
+      will be removed, with its notes.
+    </DeleteDialog>
   )
 }
 
@@ -86,9 +169,12 @@ const notGiven = <span className="muted">Not given</span>
 function Summary({
   application,
   onEdit,
+  interviews,
 }: {
   application: ApplicationDetail
   onEdit: () => void
+  /** The interviews card, which leads the main column. */
+  interviews: ReactNode
 }) {
   const { job_url, applied_date, created_at, updated_at } = application
   const fields: [label: string, value: ReactNode][] = [
@@ -133,6 +219,7 @@ function Summary({
       </div>
       <div className="detail-columns">
         <div className="detail-main">
+          {interviews}
           <section className="card" aria-labelledby="details-heading">
             <h3 id="details-heading">Details</h3>
             <dl className="fields">

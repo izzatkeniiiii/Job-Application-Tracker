@@ -45,7 +45,8 @@ test('shows the errors from a 422 under their fields and keeps what was typed', 
   expect(await screen.findByText('This field is required.')).toBeTruthy()
   expect(errorOf(input('Company'))).toBe('This field is required.')
   expect(errorOf(input('Job URL'))).toBe('Must start with http:// or https://.')
-  expect(document.activeElement).toBe(input('Company'))
+  // The focus moves in an effect, which can run after the message is already on screen.
+  await vi.waitFor(() => expect(document.activeElement).toBe(input('Company')))
   expect(input('Job URL').value).toBe('acme.example/jobs')
   expect(input('Role').value).toBe('Engineer')
   expect(onSaved).not.toHaveBeenCalled()

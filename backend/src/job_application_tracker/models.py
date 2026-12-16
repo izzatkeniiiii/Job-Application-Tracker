@@ -5,7 +5,13 @@ from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, AwareDatetime, NaiveDatetime, StringConstraints
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BeforeValidator,
+    NaiveDatetime,
+    StringConstraints,
+)
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -132,6 +138,24 @@ OptionalText = Annotated[str | None, AfterValidator(_strip_or_none)]
 JobUrl = Annotated[OptionalText, AfterValidator(_require_http)]
 
 
+def _require_time(value: object) -> object:
+    # Pydantic would read a bare date as midnight, which nobody typed.
+    if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ValueError("needs a date and a time")
+    return value
+
+
+def _to_the_minute(value: datetime) -> datetime:
+    # The form has no seconds field, so a stored time must come back unchanged from an edit.
+    return value.replace(second=0, microsecond=0)
+
+
+# Wall-clock time as typed. NaiveDatetime rejects a UTC offset instead of converting it.
+ScheduledAt = Annotated[
+    NaiveDatetime, BeforeValidator(_require_time), AfterValidator(_to_the_minute)
+]
+
+
 class ApplicationCreate(SQLModel):
     company: RequiredName
     role: RequiredName
@@ -154,6 +178,28 @@ class ApplicationUpdate(ApplicationCreate):
     company: RequiredName = None
     role: RequiredName = None
     status: Status = None
+
+
+class InterviewCreate(SQLModel):
+    scheduled_at: ScheduledAt
+    kind: InterviewKind
+    interviewer: OptionalText = None
+    notes: OptionalText = None
+    outcome: InterviewOutcome = InterviewOutcome.pending
+
+
+class InterviewUpdate(InterviewCreate):
+    """Same rules as create. Only the fields the client sent are applied.
+
+    As with ApplicationUpdate, scheduled_at, kind and outcome can be left out but not nulled.
+    """
+
+    scheduled_at: ScheduledAt = None
+    kind: InterviewKind = None
+    outcome: InterviewOutcome = None
+
+
+UpcomingDays = Annotated[int, Field(ge=1, le=365)]
 
 
 class ApplicationQuery(SQLModel):
@@ -194,6 +240,11 @@ class InterviewRead(SQLModel):
     outcome: InterviewOutcome
     created_at: AwareDatetime
     updated_at: AwareDatetime
+
+
+class UpcomingInterviewRead(InterviewRead):
+    company: str
+    role: str
 
 
 class ApplicationDetail(ApplicationRead):

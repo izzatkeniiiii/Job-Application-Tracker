@@ -277,18 +277,18 @@ Done when:
 Depends on Phase 3. Covers R13-R15.
 
 Builds:
-- [ ] Add the interview routes, the upcoming endpoint, and tests:
+- [x] Add the interview routes, the upcoming endpoint, and tests:
   - create, update and delete
   - 404 for an unknown application
   - the upcoming window excludes past interviews and those over 14 days away
   - deleting an application deletes its interviews
-- [ ] Add an interview list and form on the detail page.
-- [ ] Add an upcoming-interviews panel on the list page.
+- [x] Add an interview list and form on the detail page.
+- [x] Add an upcoming-interviews panel on the list page.
 
 Done when:
-- [ ] An interview added for tomorrow shows on the detail page and in the upcoming panel.
-- [ ] Marking it `passed` updates both.
-- [ ] An interview 30 days out appears on the detail page only.
+- [x] An interview added for tomorrow shows on the detail page and in the upcoming panel.
+- [x] Marking it `passed` updates both.
+- [x] An interview 30 days out appears on the detail page only.
 
 ### Phase 5. Kanban board
 

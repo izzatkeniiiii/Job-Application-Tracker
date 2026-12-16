@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router'
+import { deleteApplication, listUpcomingInterviews } from '../api'
 import { ApplicationForm } from '../components/ApplicationForm'
 import { ApplicationTable } from '../components/ApplicationTable'
 import { DeleteDialog } from '../components/DeleteDialog'
 import { Loading, LoadError } from '../components/LoadState'
 import { SummaryBar } from '../components/SummaryBar'
+import { UpcomingInterviews } from '../components/UpcomingInterviews'
 import { parseFilters, toSearchParams } from '../filters'
 import { STATUS_INFO, STATUSES, type Application, type Filters, type Status } from '../types'
 import { useApplications } from './useApplications'
+import { useLoad } from './useLoad'
 import './ListPage.css'
 
 type OpenDialog =
@@ -19,6 +22,8 @@ export function ListPage() {
   const [params, setParams] = useSearchParams()
   const filters = parseFilters(params)
   const { state, reload, retry } = useApplications(filters)
+  // Loaded on its own: no filter applies to it, and its failure leaves the list alone.
+  const upcoming = useLoad(listUpcomingInterviews)
   const [dialog, setDialog] = useState<OpenDialog>(null)
   const [notice, setNotice] = useState('')
   const addButton = useRef<HTMLButtonElement>(null)
@@ -62,11 +67,19 @@ export function ListPage() {
     setNotice(message)
     justChanged.current = true
     reload()
+    upcoming.reload()
   }
 
   function content() {
     if (state.kind === 'loading') return <Loading>Loading applications…</Loading>
-    if (state.kind === 'error') return <LoadError message={state.message} onRetry={retry} />
+    if (state.kind === 'error') {
+      // Whatever stopped the list has likely stopped the panel too.
+      const retryBoth = () => {
+        retry()
+        upcoming.retry()
+      }
+      return <LoadError message={state.message} onRetry={retryBoth} />
+    }
     const { applications, stats, filtered } = state.data
     if (stats.total === 0) {
       return (
@@ -136,6 +149,12 @@ export function ListPage() {
         </button>
       </div>
 
+      <UpcomingInterviews
+        state={upcoming.state}
+        onRetry={upcoming.retry}
+        listSearch={params.toString()}
+      />
+
       {state.kind === 'ready' && (
         <SummaryBar
           stats={state.data.stats}
@@ -184,10 +203,15 @@ export function ListPage() {
       )}
       {dialog?.kind === 'delete' && (
         <DeleteDialog
-          application={dialog.application}
+          title="Delete application?"
+          remove={() => deleteApplication(dialog.application.id)}
           onCancel={closeDialog}
           onDeleted={() => finishChange(`Deleted ${dialog.application.company}.`)}
-        />
+        >
+          <strong>{dialog.application.role}</strong> at{' '}
+          <strong>{dialog.application.company}</strong> will be removed along with its status history
+          and interviews.
+        </DeleteDialog>
       )}
     </>
   )

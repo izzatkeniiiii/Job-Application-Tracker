@@ -1,0 +1,25 @@
+:root {
+  --color-text: #1f2328;
+  --color-bg: #ffffff;
+  --color-error: #a40e26;
+  --color-error-bg: #ffebe9;
+  --space: 1rem;
+
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+body {
+  margin: 0;
+  padding: var(--space) calc(2 * var(--space));
+}
+
+.error {
+  max-width: 40rem;
+  padding: 0 var(--space);
+  border-left: 4px solid var(--color-error);
+  color: var(--color-error);
+  background: var(--color-error-bg);
+}

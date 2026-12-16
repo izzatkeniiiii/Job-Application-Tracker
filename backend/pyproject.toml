@@ -2,7 +2,6 @@
 name = "job-application-tracker"
 version = "0.1.0"
 description = "Add your description here"
-readme = "README.md"
 authors = [
     { name = "Izzat67", email = "izzatamirudin05@gmail.com" }
 ]

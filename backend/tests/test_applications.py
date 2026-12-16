@@ -433,7 +433,7 @@ def test_data_survives_a_restart(db_path):
         assert client.get(f"/api/applications/{created['id']}").json()["company"] == "Acme"
 
 
-def test_database_lives_in_the_repo_whatever_the_working_directory():
-    repo_root = Path(__file__).resolve().parents[1]
+def test_database_lives_in_the_backend_folder_whatever_the_working_directory():
+    backend_dir = Path(__file__).resolve().parents[1]
 
-    assert DB_PATH == repo_root / "data" / "tracker.db"
+    assert DB_PATH == backend_dir / "data" / "tracker.db"

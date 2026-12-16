@@ -9,11 +9,12 @@ A personal web app to track job applications on one machine. See [docs/PLAN.md](
 
 ## Setup
 
-Run these commands from the repository root.
+The backend is in `backend/` and the frontend is in `frontend/`. Run these from the repository root.
 
 ```sh
+cd backend
 uv sync
-cd frontend
+cd ../frontend
 npm install
 ```
 
@@ -24,6 +25,7 @@ Use two terminals, both starting at the repository root.
 The first terminal serves the API on <http://127.0.0.1:8000>:
 
 ```sh
+cd backend
 uv run job-application-tracker
 ```
 
@@ -36,7 +38,7 @@ npm run dev
 
 ## Check
 
-From the repository root:
+From `backend/`:
 
 ```sh
 uv run pytest

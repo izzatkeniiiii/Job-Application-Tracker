@@ -1,0 +1,11 @@
+.status-badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--status-color) 35%, white);
+  border-radius: 999px;
+  color: var(--status-color);
+  background: color-mix(in srgb, var(--status-color) 10%, white);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

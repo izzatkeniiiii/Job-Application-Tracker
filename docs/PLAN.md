@@ -14,7 +14,7 @@ The repo today is an empty `uv` scaffold: `pyproject.toml`, `uv.lock`, a `.venv`
 | --- | --- | --- |
 | Users | One user, localhost only | Personal tool |
 | Auth | None | The API binds to `127.0.0.1`, so nothing else on the network can reach it |
-| Database | SQLite file at `data/tracker.db` | No server to run, and one file is easy to back up |
+| Database | SQLite file at `backend/data/tracker.db` | No server to run, and one file is easy to back up |
 | Azurite / blob storage | Not used | No file uploads and no Azure deployment |
 | Migrations | None. Tables are created on startup | All tables are designed in this plan. Alembic is added only if a column must change later |
 | Commits | Made by the user | Each phase leaves its changes uncommitted for review |
@@ -23,7 +23,7 @@ The repo today is an empty `uv` scaffold: `pyproject.toml`, `uv.lock`, a `.venv`
 
 Versions resolve at install time and are pinned by `uv.lock` and `frontend/package-lock.json`.
 
-**Backend**, in `src/job_application_tracker/`, managed by `uv`
+**Backend**, in `backend/`, managed by `uv`
 - Python 3.12
 - FastAPI for the HTTP API
 - Uvicorn as the server, with reload in development
@@ -40,7 +40,7 @@ Versions resolve at install time and are pinned by `uv.lock` and `frontend/packa
 - Dev tools: ESLint (from the template), Vitest and React Testing Library for component tests
 
 **How it runs in development:** two terminals.
-- `uv run job-application-tracker` serves the API on `http://127.0.0.1:8000`.
+- `uv run job-application-tracker` in `backend/` serves the API on `http://127.0.0.1:8000`.
 - `npm run dev` in `frontend/` serves the UI on `http://localhost:5173`.
 
 Vite proxies `/api` to the backend, so the browser sees one origin and no CORS setup is needed.
@@ -93,7 +93,7 @@ Vite proxies `/api` to the backend, so the browser sees one origin and no CORS s
 - N4. Every page has a loading state, an empty state with a call to action, and an error state.
 - N5. The UI works with the keyboard alone. Forms have labels, the modal traps focus and closes with Escape, and status is never shown by color alone.
 - N6. Usable from 1024 px wide up. A phone layout is not required.
-- N7. `uv run pytest`, `uv run ruff check`, `npm run lint`, `npm run test` and `npm run build` all pass at the end of every phase.
+- N7. In `backend/`, `uv run pytest` and `uv run ruff check`, and in `frontend/`, `npm run lint`, `npm run test` and `npm run build` all pass at the end of every phase.
 
 ### 4.3 Out of scope
 
@@ -165,25 +165,26 @@ All routes are under `/api`. Request and response bodies are JSON unless noted.
 ## 7. File layout
 
 ```
-pyproject.toml                    deps, scripts, ruff and pytest config
 README.md                         rewritten as UTF-8, with setup and run steps
 docs/PLAN.md                      this file
-data/                             SQLite database (gitignored)
-src/job_application_tracker/
-  __init__.py                     main(): runs uvicorn on 127.0.0.1:8000 with reload
-  app.py                          FastAPI app, lifespan creates tables, includes routers
-  db.py                           engine, foreign-keys pragma, get_session dependency
-  models.py                       enums, tables, Create/Update/Read schemas
-  services.py                     set_status and CSV parsing, with no HTTP code
-  routes/applications.py          application CRUD and stats
-  routes/interviews.py            interview routes
-  routes/csv_io.py                import and export
-tests/
-  conftest.py                     temp-database session and TestClient fixtures
-  test_applications.py
-  test_status_history.py
-  test_interviews.py
-  test_csv.py
+backend/
+  pyproject.toml                  deps, scripts, ruff and pytest config
+  data/                           SQLite database (gitignored)
+  src/job_application_tracker/
+    __init__.py                   main(): runs uvicorn on 127.0.0.1:8000 with reload
+    app.py                        FastAPI app, lifespan creates tables, includes routers
+    db.py                         engine, foreign-keys pragma, get_session dependency
+    models.py                     enums, tables, Create/Update/Read schemas
+    services.py                   set_status and CSV parsing, with no HTTP code
+    routes/applications.py        application CRUD and stats
+    routes/interviews.py          interview routes
+    routes/csv_io.py              import and export
+  tests/
+    conftest.py                   temp-database session and TestClient fixtures
+    test_applications.py
+    test_status_history.py
+    test_interviews.py
+    test_csv.py
 frontend/
   vite.config.ts                  /api proxy to 127.0.0.1:8000
   src/types.ts                    Status, Application, Interview, Stats types
@@ -243,20 +244,20 @@ Done when:
 Depends on Phase 1. Covers R1-R10 and R16 in the UI, plus N3-N6.
 
 Builds:
-- [ ] Add `types.ts` and `api.ts`.
-- [ ] Add `global.css` with a distinct color and label per status.
-- [ ] Add the summary bar, list page, form modal and delete confirmation.
-- [ ] Keep filters, search and sort in the URL query string, so reload and the back button keep them.
-- [ ] Add component tests:
+- [x] Add `types.ts` and `api.ts`.
+- [x] Add `global.css` with a distinct color and label per status.
+- [x] Add the summary bar, list page, form modal and delete confirmation. The summary bar sits on the list page, not the app layout, since only this page uses it so far.
+- [x] Keep filters, search and sort in the URL query string, so reload and the back button keep them.
+- [x] Add component tests:
   - the form shows field errors from a 422
   - the status badge shows its text label
 
 Done when:
-- [ ] In the browser, adding three applications in different statuses updates the summary counts.
-- [ ] Clicking a count filters the table.
-- [ ] Searching part of a company name narrows the table.
-- [ ] Editing a row saves, deleting asks first then removes it, and the empty state shows when nothing matches.
-- [ ] The whole flow works with only Tab, Enter and Escape.
+- [x] In the browser, adding three applications in different statuses updates the summary counts.
+- [x] Clicking a count filters the table.
+- [x] Searching part of a company name narrows the table.
+- [x] Editing a row saves, deleting asks first then removes it, and the empty state shows when nothing matches.
+- [x] The whole flow works with only Tab, Enter and Escape. Checkboxes and dropdowns also use Space and arrow keys, as native controls do.
 
 ### Phase 3. Detail page and status timeline
 
@@ -328,7 +329,7 @@ Done when:
 
 ## 9. Final check, after Phase 6
 
-- [ ] Delete `data/tracker.db`, then follow only the README from a fresh terminal to get the app running.
+- [ ] Delete `backend/data/tracker.db`, then follow only the README from a fresh terminal to get the app running.
 - [ ] Full flow:
   1. Import a CSV of about 20 applications.
   2. Filter, search and sort the list.

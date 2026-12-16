@@ -1,9 +1,26 @@
 :root {
   --color-text: #1f2328;
-  --color-bg: #ffffff;
+  --color-muted: #59636e;
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-hover: #f6f8fc;
+  --color-border: #d8dee4;
+  --color-border-strong: #8c959f;
+  --color-accent: #1f4fbf;
+  --color-focus: #1f6feb;
   --color-error: #a40e26;
   --color-error-bg: #ffebe9;
+
+  /* One color per status. The labels are in types.ts. */
+  --status-wishlist: #4b5563;
+  --status-applied: #1d4ed8;
+  --status-interviewing: #6d28d9;
+  --status-offer: #166534;
+  --status-rejected: #b91c1c;
+  --status-ghosted: #92400e;
+
   --space: 1rem;
+  --radius: 8px;
 
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
@@ -13,13 +30,128 @@
 
 body {
   margin: 0;
-  padding: var(--space) calc(2 * var(--space));
+}
+
+.app-header {
+  padding: 0.75rem calc(2 * var(--space));
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+main {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: calc(1.5 * var(--space)) calc(2 * var(--space));
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input:not([type='checkbox']),
+select,
+textarea {
+  box-sizing: border-box;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+
+input[aria-invalid='true'],
+select[aria-invalid='true'],
+textarea[aria-invalid='true'] {
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.button {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.button:hover {
+  background: var(--color-hover);
+}
+
+.button-small {
+  padding: 0.2rem 0.65rem;
+  font-size: 0.8125rem;
+}
+
+.button-primary {
+  border-color: var(--color-accent);
+  color: #ffffff;
+  background: var(--color-accent);
+}
+
+.button-primary:hover {
+  background: #173d96;
+}
+
+.button-danger {
+  border-color: var(--color-error);
+  color: #ffffff;
+  background: var(--color-error);
+}
+
+.button-danger:hover {
+  background: #82071e;
+}
+
+.button-danger-quiet {
+  border-color: var(--color-border);
+  color: var(--color-error);
+}
+
+.button-danger-quiet:hover {
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.muted {
+  color: var(--color-muted);
 }
 
 .error {
-  max-width: 40rem;
-  padding: 0 var(--space);
+  padding: 0.5rem var(--space);
   border-left: 4px solid var(--color-error);
   color: var(--color-error);
   background: var(--color-error-bg);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -1,0 +1,84 @@
+.application-table {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  border-spacing: 0;
+  background: var(--color-surface);
+}
+
+.application-table th,
+.application-table td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.application-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.application-table tbody tr:hover {
+  background: var(--color-hover);
+}
+
+.application-table th {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.sort-button {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font-weight: 600;
+}
+
+.sort-arrow {
+  margin-left: 0.35rem;
+  font-size: 0.7rem;
+}
+
+.application-table th:not([aria-sort]) .sort-arrow {
+  opacity: 0.5;
+}
+
+.application-table th[aria-sort] .sort-button {
+  color: var(--color-text);
+}
+
+.company-button {
+  padding: 0;
+  border: 0;
+  color: var(--color-accent);
+  background: none;
+  font-weight: 600;
+  text-align: left;
+}
+
+.company-button:hover {
+  text-decoration: underline;
+}
+
+.job-link {
+  display: block;
+  width: max-content;
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+}
+
+.application-table .date-cell {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.application-table .actions-cell {
+  width: 1%;
+  text-align: right;
+  /* The narrow column would otherwise break the button's label letter by letter. */
+  white-space: nowrap;
+  overflow-wrap: normal;
+}

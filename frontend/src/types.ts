@@ -106,6 +106,27 @@ export interface UpcomingInterview extends Interview {
   role: string
 }
 
+/** The columns of an exported file, which an imported file names in its first row. */
+export const CSV_COLUMNS: (keyof ApplicationInput)[] = [
+  'company',
+  'role',
+  'location',
+  'job_url',
+  'status',
+  'applied_date',
+  'salary_range',
+  'contact',
+  'notes',
+]
+
+export interface ImportReport {
+  added: number
+  /** Duplicates of an application already there. */
+  skipped: number
+  /** `row` is the spreadsheet's row number, so the header is row 1. */
+  rejected: { row: number; reason: string }[]
+}
+
 export interface Stats {
   total: number
   by_status: Record<Status, number>

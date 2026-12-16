@@ -252,6 +252,18 @@ class ApplicationDetail(ApplicationRead):
     interviews: list[InterviewRead]
 
 
+class RejectedRow(SQLModel):
+    # The row as a spreadsheet numbers it, so the header is row 1.
+    row: int
+    reason: str
+
+
+class ImportReport(SQLModel):
+    added: int
+    skipped: int
+    rejected: list[RejectedRow]
+
+
 class Stats(SQLModel):
     total: int
     by_status: dict[Status, int]

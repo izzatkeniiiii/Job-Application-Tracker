@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router'
-import { deleteApplication, listUpcomingInterviews } from '../api'
+import { ApiError, deleteApplication, exportApplications, listUpcomingInterviews } from '../api'
 import { ApplicationForm } from '../components/ApplicationForm'
 import { ApplicationTable } from '../components/ApplicationTable'
 import { DeleteDialog } from '../components/DeleteDialog'
+import { ImportDialog } from '../components/ImportDialog'
 import { Loading, LoadError } from '../components/LoadState'
 import { SearchBox } from '../components/SearchBox'
 import { SummaryBar } from '../components/SummaryBar'
 import { UpcomingInterviews } from '../components/UpcomingInterviews'
+import { saveFile } from '../download'
 import { parseFilters, toSearchParams } from '../filters'
 import { STATUS_INFO, STATUSES, type Application, type Filters, type Status } from '../types'
 import { useApplications } from './useApplications'
@@ -16,6 +18,7 @@ import './ListPage.css'
 
 type OpenDialog =
   | { kind: 'add' }
+  | { kind: 'import' }
   | { kind: 'delete'; application: Application }
   | null
 
@@ -27,6 +30,8 @@ export function ListPage() {
   const upcoming = useLoad(listUpcomingInterviews)
   const [dialog, setDialog] = useState<OpenDialog>(null)
   const [notice, setNotice] = useState('')
+  const [exportError, setExportError] = useState('')
+  const exporting = useRef(false)
   const addButton = useRef<HTMLButtonElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const justChanged = useRef(false)
@@ -56,19 +61,45 @@ export function ListPage() {
     })
   }
 
-  function openDialog(next: OpenDialog) {
+  function clearMessages() {
     setNotice('')
+    setExportError('')
+  }
+
+  function openDialog(next: OpenDialog) {
+    clearMessages()
     setDialog(next)
   }
 
+  // Fetched rather than linked to, so that a failure shows here instead of downloading an error.
+  async function exportAll() {
+    if (exporting.current) return
+    exporting.current = true
+    clearMessages()
+    try {
+      const { filename, contents } = await exportApplications()
+      saveFile(filename, contents)
+      setNotice(`Downloaded ${filename}.`)
+    } catch (caught) {
+      if (!(caught instanceof ApiError)) throw caught
+      setExportError(caught.message)
+    } finally {
+      exporting.current = false
+    }
+  }
+
   const closeDialog = () => setDialog(null)
+
+  function reloadAll() {
+    reload()
+    upcoming.reload()
+  }
 
   function finishChange(message: string) {
     setDialog(null)
     setNotice(message)
     justChanged.current = true
-    reload()
-    upcoming.reload()
+    reloadAll()
   }
 
   function content() {
@@ -140,6 +171,12 @@ export function ListPage() {
         <p className="notice" role="status">
           {notice}
         </p>
+        <button type="button" className="button" onClick={exportAll}>
+          Export all
+        </button>
+        <button type="button" className="button" onClick={() => openDialog({ kind: 'import' })}>
+          Import CSV
+        </button>
         <button
           ref={addButton}
           type="button"
@@ -149,6 +186,12 @@ export function ListPage() {
           Add application
         </button>
       </div>
+
+      {exportError && (
+        <p className="error" role="alert">
+          Export failed. {exportError}
+        </p>
+      )}
 
       <UpcomingInterviews
         state={upcoming.state}
@@ -198,6 +241,8 @@ export function ListPage() {
           onSaved={(saved) => finishChange(`Added ${saved.company}.`)}
         />
       )}
+      {/* The report stays open, so the list behind it refreshes without closing the dialog. */}
+      {dialog?.kind === 'import' && <ImportDialog onClose={closeDialog} onImported={reloadAll} />}
       {dialog?.kind === 'delete' && (
         <DeleteDialog
           title="Delete application?"

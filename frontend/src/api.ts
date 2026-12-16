@@ -4,6 +4,7 @@ import type {
   Application,
   ApplicationDetail,
   ApplicationInput,
+  ImportReport,
   Interview,
   InterviewInput,
   Stats,
@@ -30,21 +31,29 @@ const UNREACHABLE =
 
 // Covers a backend that holds the connection open and never answers.
 const TIMEOUT_MS = 10_000
+// A large file takes longer than any other request.
+const IMPORT_TIMEOUT_MS = 60_000
 
 interface RequestOptions {
   method?: 'POST' | 'PATCH' | 'DELETE'
-  body?: ApplicationInput | InterviewInput | Pick<ApplicationInput, 'status'>
+  body?: ApplicationInput | InterviewInput | Pick<ApplicationInput, 'status'> | FormData
   signal?: AbortSignal
+  timeoutMs?: number
 }
 
-async function send(path: string, { method, body, signal }: RequestOptions): Promise<Response> {
-  const timeout = AbortSignal.timeout(TIMEOUT_MS)
+async function send(
+  path: string,
+  { method, body, signal, timeoutMs = TIMEOUT_MS }: RequestOptions,
+): Promise<Response> {
+  const timeout = AbortSignal.timeout(timeoutMs)
+  // The browser writes the Content-Type of a form itself, boundary included.
+  const json = body && !(body instanceof FormData)
   try {
     return await fetch(path, {
       method,
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-      headers: body && { 'Content-Type': 'application/json' },
-      body: body && JSON.stringify(body),
+      headers: json ? { 'Content-Type': 'application/json' } : undefined,
+      body: json ? JSON.stringify(body) : (body as FormData | undefined),
     })
   } catch (error) {
     // The caller cancelled, so there is nothing to report.
@@ -187,4 +196,32 @@ export function deleteApplication(id: number): Promise<void> {
 
 export function deleteInterview(id: number): Promise<void> {
   return remove(`/api/interviews/${id}`)
+}
+
+export async function exportApplications(): Promise<{ filename: string; contents: Blob }> {
+  const response = await send('/api/export.csv', {})
+  if (!response.ok) throw await errorFrom(response)
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'job-applications.csv'
+  try {
+    return { filename, contents: await response.blob() }
+  } catch {
+    throw new ApiError(UNREACHABLE)
+  }
+}
+
+export async function importApplications(file: File): Promise<ImportReport> {
+  // Read here first. A file saved again since it was chosen cannot be read, and fetch would
+  // report that as a lost connection.
+  let contents: ArrayBuffer
+  try {
+    contents = await file.arrayBuffer()
+  } catch {
+    throw new ApiError(
+      "Couldn't read the file. If you changed it after choosing it, choose it again.",
+    )
+  }
+  const form = new FormData()
+  form.append('file', new Blob([contents]), file.name)
+  return getJson('/api/import', { method: 'POST', body: form, timeoutMs: IMPORT_TIMEOUT_MS })
 }

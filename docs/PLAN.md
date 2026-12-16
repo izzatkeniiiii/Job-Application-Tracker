@@ -311,26 +311,26 @@ Done when:
 Depends on Phase 2, because it adds buttons to the list page. The backend half needs only Phase 1. Covers R21-R24.
 
 Builds:
-- [ ] Add CSV parsing in `services.py`, using the standard `csv` module.
-- [ ] Add the export and import routes.
-- [ ] Add tests:
+- [x] Add CSV parsing in `services.py`, using the standard `csv` module.
+- [x] Add the export and import routes.
+- [x] Add tests:
   - export then import into an empty database gives the same records
   - importing the same file twice adds nothing the second time
   - a row missing its company is rejected with its row number
   - a bad status or date is rejected
   - unknown columns are ignored
-- [ ] Add export and import buttons on the list page, with an import dialog that shows the report.
+- [x] Add export and import buttons on the list page, with an import dialog that shows the report.
 
 Done when:
-- [ ] An exported file opens in Excel with the right columns.
-- [ ] Importing it into a fresh database restores every application.
-- [ ] Importing it again reports every row as skipped.
-- [ ] A hand-edited file with one bad row reports that row and imports the rest.
+- [x] An exported file opens in Excel with the right columns.
+- [x] Importing it into a fresh database restores every application.
+- [x] Importing it again reports every row as skipped.
+- [x] A hand-edited file with one bad row reports that row and imports the rest.
 
 ## 9. Final check, after Phase 6
 
-- [ ] Delete `backend/data/tracker.db`, then follow only the README from a fresh terminal to get the app running.
-- [ ] Full flow:
+- [x] Delete `backend/data/tracker.db`, then follow only the README from a fresh terminal to get the app running.
+- [x] Full flow:
   1. Import a CSV of about 20 applications.
   2. Filter, search and sort the list.
   3. Drag two cards on the board.
@@ -338,4 +338,6 @@ Done when:
   5. Check both timelines and the upcoming panel.
   6. Export, then delete one application.
   7. Restart both servers and confirm everything else is still there.
-- [ ] The N7 checks pass.
+- [x] The N7 checks pass.
+
+Run on 2026-12-16 on a fresh copy of the project, so the real database was not deleted. Step 7 restarted the servers on spare ports, because the real app was running on port 8000 by then.
